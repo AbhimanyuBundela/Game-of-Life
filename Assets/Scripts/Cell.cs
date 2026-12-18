@@ -1,23 +1,31 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
+[RequireComponent(typeof(Renderer))]
 public class Cell : MonoBehaviour
 {
     public bool isAlive = false;
     public int neighbours = 0;
 
+    private Renderer cellRenderer;
+
+    private void Awake()
+    {
+        cellRenderer = GetComponent<Renderer>();
+    }
+
     public void SetAlive(bool alive)
     {
         isAlive = alive;
 
-        if (alive)
+        // Resolve lazily as a defensive fallback if SetAlive is called before Awake.
+        if (cellRenderer == null)
         {
-            GetComponent<Renderer>().enabled = true;
+            cellRenderer = GetComponent<Renderer>();
         }
-        else
+
+        if (cellRenderer != null)
         {
-            GetComponent<Renderer>().enabled = false;
+            cellRenderer.enabled = alive;
         }
     }
 }
